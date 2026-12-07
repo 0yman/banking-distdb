@@ -1,0 +1,34 @@
+MEMBER 2 - OFFLINE VERIFICATION (not a live cluster test)
+Unit and simulated lifecycle tests:
+test_complete_evidence (test_helpers.EvidenceTests.test_complete_evidence) ... ok
+test_counts_failures (test_helpers.EvidenceTests.test_counts_failures) ... ok
+test_existing_session_survived (test_helpers.EvidenceTests.test_existing_session_survived) ... ok
+test_gateway_not_actually_failed (test_helpers.EvidenceTests.test_gateway_not_actually_failed) ... ok
+test_lost_acknowledged_write (test_helpers.EvidenceTests.test_lost_acknowledged_write) ... ok
+test_proxy_readiness (test_helpers.EvidenceTests.test_proxy_readiness) ... ok
+test_too_few_outage_writes (test_helpers.EvidenceTests.test_too_few_outage_writes) ... ok
+test_unacknowledged_commit_is_not_lost_acknowledged_write (test_helpers.EvidenceTests.test_unacknowledged_commit_is_not_lost_acknowledged_write) ... ok
+test_wait_timeout (test_helpers.EvidenceTests.test_wait_timeout) ... ok
+test_cleanup_after_kill_command_error (test_lifecycle.LifecycleTests.test_cleanup_after_kill_command_error) ... ok
+test_csv_parse_filters_non_backend_rows (test_lifecycle.LifecycleTests.test_csv_parse_filters_non_backend_rows) ... ok
+test_lost_write_fails (test_lifecycle.LifecycleTests.test_lost_write_fails) ... ok
+test_successful_lifecycle (test_lifecycle.LifecycleTests.test_successful_lifecycle) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.530s
+
+OK
+
+Python syntax:
+PASS
+Shell syntax:
+PASS
+YAML parse and static wiring assertions: PASS (not native Docker/HAProxy validation)
+
+Live prerequisite check:
+BLOCKED: docker executable not found
+BLOCKED: cockroach executable not found
+BLOCKED: haproxy executable not found
+Database download connectivity check:
+curl: (6) Could not resolve host: binaries.cockroachdb.com
+Live acceptance status: NOT RUN. No real runtime results are claimed.
