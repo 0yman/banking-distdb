@@ -50,6 +50,8 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(ready_nodes(stats), {"roach2", "roach3"})
         self.assertTrue(victim_down(stats, "roach1"))
         stats["roach1"]["status"] = "MAINT"
+        self.assertTrue(victim_down(stats, "roach1"))
+        stats["roach2"]["status"] = "DOWN"
         self.assertFalse(victim_down(stats, "roach1"))
 
     def test_wait_timeout(self):

@@ -47,7 +47,7 @@ class Connection:
                 return Cursor([(self.node, 'CockroachDB CCL v23.1.28')])
             if sql.startswith('SELECT crdb_internal.node_id()'):
                 return Cursor([(self.node,)])
-            if sql.startswith('SHOW RANGES'):
+            if sql.startswith('SHOW RANGES') or 'FROM crdb_internal.ranges_no_leases' in sql:
                 return Cursor([(1, [1, 2, 3])], ['range_id', 'voting_replicas'])
             if sql.startswith('INSERT INTO'):
                 c.rows.setdefault(params[1], set()).add(params[0])

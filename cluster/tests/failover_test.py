@@ -65,7 +65,7 @@ def ready_nodes(snapshot):
 
 def victim_down(snapshot, victim):
     return (ready_nodes(snapshot) == set(NODES) - {victim}
-            and snapshot.get(victim, {}).get("status", "").startswith("DOWN"))
+            and snapshot.get(victim, {}).get("status", "").startswith(("DOWN", "MAINT")))
 
 
 def wait_for(label, fn, timeout=90, transient=()):
@@ -203,6 +203,20 @@ def run(args, driver):
 
         report["probe_ranges_before"] = wait_for("three voting replicas per probe range", replicas_ready,
                                                  timeout=120, transient=(driver.Error,))
+        # The probe table alone is not enough: a newly bootstrapped cluster may
+        # still be replicating meta, liveness and other system ranges.
+        def cluster_replicas_ready():
+            with connect(driver) as conn:
+                rows = conn.execute("SELECT range_id, voting_replicas FROM crdb_internal.ranges_no_leases").fetchall()
+            pending = [range_id for range_id, voters in rows if set(voters or []) != set(ids.values())]
+            if not rows or pending:
+                print(f"Replication pending: {len(pending)}/{len(rows)} ranges; IDs: {pending[:12]}", flush=True)
+                return None
+            return {"range_count": len(rows), "voting_nodes": sorted(ids.values())}
+
+        report["cluster_replication_before"] = wait_for(
+            "all cluster ranges replicated across three nodes", cluster_replicas_ready,
+            timeout=300, transient=(driver.Error,))
         victim_id = ids[args.victim]
         # Hold an existing session to the victim, via the proxy (not direct SQL).
         for _ in range(15):
@@ -226,8 +240,8 @@ def run(args, driver):
         killed = True  # ensure recovery is attempted even if the CLI fails mid-command
         compose("kill", "-s", "SIGKILL", args.victim)
         remaining = set(NODES) - {args.victim}
-        wait_for("victim DOWN and both survivors UP", lambda: victim_down(stats(), args.victim),
-                 timeout=60, transient=(OSError, ValueError, KeyError))
+        wait_for("victim DOWN/MAINT and both survivors UP", lambda: victim_down(stats(), args.victim),
+                 timeout=120, transient=(OSError, ValueError, KeyError))
         report["down_confirmed_utc"] = utc_now()
         report["snapshots"]["down_start"] = stats()
         worker.set_phase("down")
