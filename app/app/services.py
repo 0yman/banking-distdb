@@ -96,8 +96,26 @@ def transfer(cur, idempotency_key, from_id, to_id, amount):
     if from_id == to_id:
         raise BankError("cannot transfer to the same account")
 
+    # Idempotent replay: same key => return the original transfer, move no money.
     cur.execute(
-        "SELECT id, currency FROM accounts WHERE id IN (%s, %s)", (from_id, to_id)
+        "SELECT id, idempotency_key, from_account, to_account, amount, status, created_at "
+        "FROM transfers WHERE idempotency_key = %s",
+        (idempotency_key,),
+    )
+    prev = cur.fetchone()
+    if prev:
+        if (str(prev["from_account"]), str(prev["to_account"]), Decimal(prev["amount"])) != (
+            str(from_id), str(to_id), Decimal(amount)
+        ):
+            raise Conflict("Idempotency-Key already used with a different request")
+        prev["replayed"] = True
+        return prev
+
+    cur.execute(
+        # Lock both rows in a fixed (id) order so opposite transfers
+        # (A->B and B->A) can never deadlock / ping-pong on retries.
+        "SELECT id, currency FROM accounts WHERE id IN (%s, %s) ORDER BY id FOR UPDATE",
+        (from_id, to_id),
     )
     found = {str(r["id"]): r for r in cur.fetchall()}
     if str(from_id) not in found:

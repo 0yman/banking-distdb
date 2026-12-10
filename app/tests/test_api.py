@@ -24,7 +24,9 @@ class FakeCur:
     def __init__(self, st): self.st, self.rows = st, []
     def execute(self, sql, p=()):
         s, st = " ".join(sql.split()), self.st
-        if s.startswith("SELECT id, currency FROM accounts"):
+        if s.startswith("SELECT id, idempotency_key") and "WHERE idempotency_key" in s:
+            self.rows = []  # no earlier transfer with this key
+        elif s.startswith("SELECT id, currency FROM accounts"):
             self.rows = [{"id": k, "currency": v["currency"]} for k, v in st["acc"].items() if k in p]
         elif s.startswith("UPDATE accounts SET balance = balance - "):
             a = st["acc"][p[1]]

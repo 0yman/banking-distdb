@@ -1,0 +1,13 @@
+Distributed Banking System - Distributed Database Systems (Fall 2026)
+
+Requirements (install once): Docker Desktop (running) + Python 3.10+ (added to PATH).
+
+1) Unzip this folder anywhere.
+2) Double-click  Start-Banking.bat   (first run is slow: downloads images + packages).
+   A "Banking System" shortcut with an icon appears on the Desktop; use it next time.
+3) Stop everything: Stop-Banking.bat
+
+Node-failure demo while the API runs:
+   docker stop roach2     (API keeps working)    docker start roach2
+
+Folders: cluster/ (nodes + HAProxy)  app/ (REST API)  schema/ (SQL + ERD)  loadtest/ (Locust)  docs/ (results)

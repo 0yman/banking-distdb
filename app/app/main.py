@@ -120,7 +120,9 @@ def transfer():
     key = _uuid(request.headers.get("Idempotency-Key") or d.get("idempotency_key"), "Idempotency-Key")
     src, dst = _uuid(d.get("from_account"), "from_account"), _uuid(d.get("to_account"), "to_account")
     amount = _amount(d.get("amount"))
-    return jsonify(_tx(lambda c: services.transfer(c, key, src, dst, amount))), 201
+    t = _tx(lambda c: services.transfer(c, key, src, dst, amount))
+    replayed = t.pop("replayed", False)
+    return jsonify(t), (200 if replayed else 201)
 
 
 @app.get("/transfers/<tid>")
